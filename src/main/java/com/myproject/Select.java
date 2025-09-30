@@ -5,6 +5,9 @@ import java.util.Arrays;
 public class Select {
 
     public static int deterministicSelect(int[] arr, int k) {
+        if (k < 1 || k > arr.length) {
+            throw new IllegalArgumentException("k вне диапазона");
+        }
         return select(arr, 0, arr.length - 1, k);
     }
 
@@ -15,9 +18,15 @@ public class Select {
         pivotIndex = partition(arr, left, right, pivotIndex);
 
         int length = pivotIndex - left + 1;
-        if (k == length) return arr[pivotIndex];
-        else if (k < length) return select(arr, left, pivotIndex - 1, k);
-        else return select(arr, pivotIndex + 1, right, k - length);
+
+        Metrics.incrementComparisons();
+        if (k == length) {
+            return arr[pivotIndex];
+        } else if (k < length) {
+            return select(arr, left, pivotIndex - 1, k);
+        } else {
+            return select(arr, pivotIndex + 1, right, k - length);
+        }
     }
 
     private static int partition(int[] arr, int left, int right, int pivotIndex) {
@@ -26,6 +35,7 @@ public class Select {
         int storeIndex = left;
 
         for (int i = left; i < right; i++) {
+            Metrics.incrementComparisons();
             if (arr[i] < pivotValue) {
                 swap(arr, storeIndex, i);
                 storeIndex++;
@@ -50,19 +60,28 @@ public class Select {
             int medianIndex = subLeft + (subRight - subLeft) / 2;
             swap(arr, left + i, medianIndex);
         }
-        return select(arr, left, left + numMedians - 1, numMedians / 2 + 1);
+
+        return medianOfMedians(arr, left, left + numMedians - 1);
     }
 
     private static void swap(int[] arr, int i, int j) {
-        int tmp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = tmp;
+        if (i != j) {
+            int tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+            Metrics.incrementSwaps();
+        }
     }
 
     public static void main(String[] args) {
         int[] arr = {9, 4, 8, 3, 1, 2, 5};
         int k = 4;
+
+        System.out.println("Массив: " + Arrays.toString(arr));
         int kth = deterministicSelect(arr, k);
-        System.out.println(k + "-й по величине элемент: " + kth);
+        System.out.println(k + "-й наименьший элемент: " + kth);
+
+        Metrics.saveToCSV("DeterministicSelect");
+        Metrics.reset();
     }
 }

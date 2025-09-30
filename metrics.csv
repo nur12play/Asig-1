@@ -1,0 +1,13 @@
+QuickSort,0,5,3
+QuickSort,11,5,3
+MergeSort,34,27,0
+QuickSort,27,16,5
+DeterministicSelect,17,13,0
+ClosestPair,6,0,2
+MergeSort,8,6,0
+MergeSort,20,6,1
+MergeSort,30,21,0
+MergeSort,0,0,0
+QuickSort,25,12,5
+DeterministicSelect,17,13,0
+ClosestPair,6,0,2

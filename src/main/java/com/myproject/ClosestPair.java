@@ -15,6 +15,7 @@ public class ClosestPair {
     }
 
     private static double dist(Point p1, Point p2) {
+        Metrics.incrementComparisons(); // считаем сравнение (расчёт дистанции)
         return Math.hypot(p1.x - p2.x, p1.y - p2.y);
     }
 
@@ -25,7 +26,11 @@ public class ClosestPair {
         Point[] py = points.clone();
         Arrays.sort(py, Comparator.comparingDouble(p -> p.y));
 
-        return closestUtil(px, py);
+        Metrics.enterRecursion();
+        double result = closestUtil(px, py);
+        Metrics.exitRecursion();
+
+        return result;
     }
 
     private static double closestUtil(Point[] px, Point[] py) {
@@ -50,8 +55,15 @@ public class ClosestPair {
         Point[] pyLeft = Arrays.stream(py).filter(p -> p.x <= midPoint.x).toArray(Point[]::new);
         Point[] pyRight = Arrays.stream(py).filter(p -> p.x > midPoint.x).toArray(Point[]::new);
 
+        Metrics.enterRecursion();
         double dl = closestUtil(pxLeft, pyLeft);
+        Metrics.exitRecursion();
+
+        Metrics.enterRecursion();
         double dr = closestUtil(pxRight, pyRight);
+        Metrics.exitRecursion();
+
+
         double d = Math.min(dl, dr);
 
         Point[] strip = Arrays.stream(py).filter(p -> Math.abs(p.x - midPoint.x) < d).toArray(Point[]::new);
@@ -78,5 +90,8 @@ public class ClosestPair {
 
         double minDist = closestPair(points);
         System.out.printf("Минимальное расстояние между точками: %.4f\n", minDist);
+
+        Metrics.saveToCSV("ClosestPair");
+        Metrics.reset();
     }
 }

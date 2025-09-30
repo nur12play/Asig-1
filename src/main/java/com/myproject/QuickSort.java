@@ -25,19 +25,22 @@ public class QuickSort {
             Metrics.incrementComparisons();
             if (arr[j] <= pivot) {
                 i++;
-                int temp = arr[i];
-                arr[i] = arr[j];
-                arr[j] = temp;
-                Metrics.incrementSwaps();
+                swap(arr, i, j);
             }
         }
 
-        int temp = arr[i + 1];
-        arr[i + 1] = arr[high];
-        arr[high] = temp;
+        swap(arr, i + 1, high);
 
         return i + 1;
     }
+
+    private static void swap(int[] arr, int i, int j) {
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+        Metrics.incrementSwaps();
+    }
+
 
     public static void main(String[] args) {
         int[] arr = {9, 4, 8, 3, 1, 2, 5};
